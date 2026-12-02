@@ -4,7 +4,7 @@ import type { RequestHandler } from './$types';
 export const POST: RequestHandler = async ({ request }) => {
 	try {
 		const body = await request.json();
-		const { fromLat, fromLon, toLat, toLon, date, time, mode } = body;
+		const { fromLat, fromLon, toLat, toLon, date, time, mode, maxBikeDistance } = body;
 		const coordinates = [fromLat, fromLon, toLat, toLon].map(Number);
 
 		if (coordinates.some((value) => !Number.isFinite(value))) {
@@ -16,10 +16,23 @@ export const POST: RequestHandler = async ({ request }) => {
 			fromPlace: `${fromLatNumber},${fromLonNumber}`,
 			toPlace: `${toLatNumber},${toLonNumber}`,
 			mode: mode || 'TRANSIT,WALK',
-			numItineraries: '3',
+			numItineraries: typeof mode === 'string' && mode.split(',').includes('BICYCLE') ? '10' : '3',
 			arriveBy: 'false',
 			maxWalkDistance: '3000'
 		});
+
+		if (typeof maxBikeDistance !== 'undefined') {
+			const maxBikeDistanceNumber = Number(maxBikeDistance);
+			if (!Number.isFinite(maxBikeDistanceNumber) || maxBikeDistanceNumber <= 0) {
+				return json(
+					{ error: { msg: 'La distance maximale à vélo doit être supérieure à 0.' } },
+					{ status: 400 }
+				);
+			}
+			if (typeof mode === 'string' && mode.split(',').includes('BICYCLE')) {
+				params.set('maxBikeDistance', String(maxBikeDistanceNumber));
+			}
+		}
 
 		if (typeof date === 'string') {
 			const isoDateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);

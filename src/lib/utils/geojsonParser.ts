@@ -1,6 +1,4 @@
 export interface GeoJsonSegment {
-	index: number;
-	id: number | string;
 	mode: string;
 	isCar: boolean;
 	fromLat: number;
@@ -10,7 +8,6 @@ export interface GeoJsonSegment {
 	date: string;
 	time: string;
 	endTime: string;
-	originalStartTime: string;
 	distanceMeters: number;
 	durationSeconds: number;
 	geometry: any;
@@ -18,11 +15,10 @@ export interface GeoJsonSegment {
 
 export interface ParsedGeoJsonTrip {
 	fileName: string;
+	sourceDate: string | null;
 	segments: GeoJsonSegment[];
 	totalRealDurationSeconds: number;
 	totalRealDistanceMeters: number;
-	realModes: string[];
-	rawGeoJson: any;
 }
 
 function projectDateToCurrentWeek(startIso?: string): { date: string; time: string } {
@@ -72,8 +68,6 @@ export function parseGeoJSON(geojson: any, fallbackFileName = 'trajet.geojson'):
 			: '';
 
 		return {
-			index: idx,
-			id: f?.properties?.id ?? idx + 1,
 			mode: rawMode,
 			isCar: rawMode.toLowerCase() === 'car',
 			fromLat,
@@ -83,7 +77,6 @@ export function parseGeoJSON(geojson: any, fallbackFileName = 'trajet.geojson'):
 			date,
 			time,
 			endTime,
-			originalStartTime: String(f?.properties?.startTime || ''),
 			distanceMeters: Number(f?.properties?.distanceMeters || 0),
 			durationSeconds: Number(f?.properties?.durationSeconds || 0),
 			geometry: f.geometry
@@ -92,14 +85,20 @@ export function parseGeoJSON(geojson: any, fallbackFileName = 'trajet.geojson'):
 
 	const totalRealDistanceMeters = segments.reduce((sum, s) => sum + s.distanceMeters, 0);
 	const totalRealDurationSeconds = segments.reduce((sum, s) => sum + s.durationSeconds, 0);
-	const realModes = [...new Set(segments.map((s) => s.mode))];
+	const sourceDate =
+		features
+			.map((feature: any) => feature?.properties?.startTime)
+			.find(
+				(startTime: unknown): startTime is string =>
+					typeof startTime === 'string' && /^\d{4}-\d{2}-\d{2}/.test(startTime)
+			)
+			?.slice(0, 10) ?? null;
 
 	return {
 		fileName: geojson.properties?.fileName || fallbackFileName,
+		sourceDate,
 		segments,
 		totalRealDurationSeconds,
-		totalRealDistanceMeters,
-		realModes,
-		rawGeoJson: geojson
+		totalRealDistanceMeters
 	};
 }
