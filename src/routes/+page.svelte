@@ -869,7 +869,7 @@
 		<CardHeader>
 			<CardTitle>Paramètres de simulation</CardTitle>
 			<CardDescription>
-				Les trajets déjà effectués sans voiture sont conservés ; seuls les segments en voiture sont recalculés via OTP
+				Les trajets déjà effectués sans voiture sont conservés ; seuls les segments en voiture sont recalculés
 			</CardDescription>
 		</CardHeader>
 		<CardContent class="space-y-6">
@@ -889,7 +889,7 @@
 						disabled={isLoading}
 						onclick={() => document.getElementById('geojsonInput')?.click()}
 					>
-						Importer un ou plusieurs GeoJSON
+						Importer des GeoJSON
 					</Button>
 					<input
 						type="file"
@@ -908,7 +908,7 @@
 							<LoaderCircleIcon size={16} class="animate-spin" />
 							Import et recalcul en cours...
 						{:else}
-							Importer, recalculer et exporter un XLSX
+							Importer un XLSX
 						{/if}
 					</Button>
 					{#if tripDays.length > 0}
@@ -969,7 +969,7 @@
 			<Separator />
 
 			<div class="space-y-3">
-				<p class="text-sm font-medium">Modes autorisés pour remplacer la voiture :</p>
+				<p class="text-sm font-medium">Modes autorisés :</p>
 				<div class="flex flex-wrap items-start gap-6">
 					{#each MODE_OPTIONS.filter((opt) => opt.id !== 'BIKE') as opt}
 						{@const OptionIcon = modeIconComponent(opt.icon)}
@@ -1020,7 +1020,7 @@
 						<LoaderCircleIcon size={16} class="animate-spin" />
 						Calcul OTP par segment en cours...
 					{:else}
-						Remplacer les trajets en voiture
+						Remplacer la voiture
 					{/if}
 				</Button>
 			</div>
